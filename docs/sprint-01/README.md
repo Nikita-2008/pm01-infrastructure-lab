@@ -19,6 +19,7 @@
 | Свой первый Dockerfile | [FROM, WORKDIR, COPY, RUN, CMD и ENTRYPOINT](guides/DOCKERFILE_ПЕРВЫЙ_ОБРАЗ.md) и [пример](examples/dockerfile-hello/) |
 | Список команд Docker | [Шпаргалка CLI](guides/DOCKER_ШПАРГАЛКА.md) |
 | После знакомства с образами | [Docker Compose и запуск стенда](guides/DOCKER_COMPOSE_С_НУЛЯ.md) |
+| Сети Docker, Bridge, NAT, порты | [Сети Docker и диагностика взаимодействия контейнеров](guides/DOCKER_СЕТИ_И_ДИАГНОСТИКА.md) |
 | Docker на Windows | [Установка и работа на Windows](guides/DOCKER_WINDOWS.md) |
 | Docker на Linux | [Установка и работа на Linux](guides/DOCKER_LINUX.md) |
 | Docker на macOS | [Установка и работа на macOS](guides/DOCKER_MACOS.md) |
