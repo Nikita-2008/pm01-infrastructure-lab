@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
-FILE="/opt/pm01-s2/status.txt"
+URL="${1:-http://127.0.0.1:8080/api/health}"
 
-if [[ -f "$FILE" ]]; then
-    echo "OK: Файл $FILE существует."
-    if grep -q "unit=LT-23" "$FILE"; then
-        echo "OK: Строка unit=LT-23 найдена."
-        exit 0
-    else
-        echo "ERROR: Строка unit=LT-23 не найдена."
-        exit 2
-    fi
+status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "$URL" 2>/dev/null)
+exit_code=$?
+
+if [[ $exit_code -ne 0 ]]; then
+    echo "ERROR: Не удалось подключиться к $URL" >&2
+    exit 2
+fi
+
+if [[ "$status" == "200" ]]; then
+    echo "OK: $URL вернул HTTP $status"
+    exit 0
 else
-    echo "ERROR: Файл $FILE не найден."
+    echo "ERROR: $URL вернул HTTP $status" >&2
     exit 1
 fi

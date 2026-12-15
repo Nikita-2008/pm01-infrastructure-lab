@@ -3,16 +3,27 @@
 ## 1. Параметры ресурса
 - Путь: `/opt/pm01-s2/status.txt`
 - Содержимое: `unit=LT-23`
+- Владелец: `root`, группа: `s2readers`
+- Права: каталог `/opt/pm01-s2` — `750`, файл `status.txt` — `640`
 
-## 2. Матрица доступа и ACL
-- Исходные права: `-rw-r--r--` (644).
-- Установлен пакет `acl`.
-- Выдача ACL: `sudo setfacl -m u:1000:rw /opt/pm01-s2/status.txt`
-- Проверка: в выводе `getfacl` появилась строка `user:1000:rw-`.
-- Отзыв ACL: `sudo setfacl -x u:1000 /opt/pm01-s2/status.txt`
-- Проверка: строка `user:1000` исчезла из `getfacl`.
+## 2. Матрица доступа (этап: исходные права без ACL)
 
-## 3. Скрипт проверки (check-service.sh)
-Скрипт проверяет наличие файла и наличие строки `unit=LT-23`.
-- Запуск 1 (успех): код завершения 0.
-- Запуск 2 (файл удален): код завершения 1.
+| Субъект | Чтение файла | Запись файла | Вход в каталог |
+|---|---|---|---|
+| `root` | разрешено | разрешено | разрешено |
+| `s2operator` (группа `s2readers`) | разрешено (факт: `unit=LT-23`) | отказ (факт: Permission denied) | разрешено |
+| `s2guest` | отказ (факт: Permission denied) | отказ | отказ |
+
+## 3. Команды настройки и проверки
+```bash
+sudo groupadd -f s2readers
+sudo useradd -m -g s2readers -s /bin/bash s2operator
+sudo useradd -m -s /bin/bash s2guest
+sudo chown root:s2readers /opt/pm01-s2 /opt/pm01-s2/status.txt
+sudo chmod 750 /opt/pm01-s2
+sudo chmod 640 /opt/pm01-s2/status.txt
+
+sudo ls -ld /opt/pm01-s2 /opt/pm01-s2/status.txt
+sudo su -s /bin/bash s2operator -c 'cat /opt/pm01-s2/status.txt'
+sudo su -s /bin/bash s2operator -c 'echo test > /opt/pm01-s2/status.txt'
+sudo su -s /bin/bash s2guest -c 'cat /opt/pm01-s2/status.txt'
