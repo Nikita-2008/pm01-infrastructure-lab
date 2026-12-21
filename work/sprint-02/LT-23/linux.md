@@ -22,3 +22,9 @@ sudo usermod -aG s2readers s2operator
 sudo chown root:s2readers /opt/pm01-s2 /opt/pm01-s2/status.txt
 sudo chmod 750 /opt/pm01-s2
 sudo chmod 640 /opt/pm01-s2/status.txt
+
+## ACL: команды и фактические результаты
+
+### До выдачи ACL
+```bash
+sudo su -s /bin/bash s2guest -c 'cat /opt/pm01-s2/status.txt'; echo $?
