@@ -34,3 +34,20 @@ curl -i http://127.0.0.1:8080/api/tickets → HTTP/1.1 200 OK, {"count":0,"ticke
 
 ## Связь с симптомом
 Роль s2_reader по политике S2-02 должна иметь только SELECT. После подготовки INC-02 ей выдан INSERT на s2_lt.shipments, что позволяет несанкционированно добавлять записи. Подтверждается успешным INSERT 0 1 от s2_reader (в транзакции с ROLLBACK) и строкой INSERT в \dp.
+## Исправление и повторные проверки
+
+Проблема устранена: отозвано лишнее право INSERT у роли s2_reader.
+Команда: docker compose exec db psql -U labuser -d labdb -c "REVOKE INSERT ON s2_lt.shipments FROM s2_reader;"
+
+Проверка прав:
+docker compose exec db psql -U labuser -d labdb -c "\dp s2_lt.shipments"
+Факт: s2_reader=r/labuser (только SELECT, без INSERT), s2_editor=arw/labuser (без DELETE).
+has_table_privilege('s2_reader','s2_lt.shipments','INSERT') = false (f).
+
+Повторные проверки после исправления:
+- SET ROLE s2_reader; INSERT INTO s2_lt.shipments ... -> ERROR: permission denied for table shipments.
+- SET ROLE s2_reader; SELECT * FROM s2_lt.shipments -> успешно, строка LT-23 присутствует.
+- BEGIN; SET LOCAL ROLE s2_editor; INSERT ...; ROLLBACK -> INSERT 0 1, откат выполнен.
+- SET ROLE s2_editor; DELETE ... -> ERROR: permission denied for table shipments.
+- GET /api/health -> HTTP 200 OK.
+- GET /api/info -> HTTP 200 OK, unit_code LT-23.
